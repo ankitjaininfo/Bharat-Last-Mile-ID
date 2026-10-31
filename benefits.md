@@ -1,6 +1,6 @@
 # Bharat Last-Mile ID: Stakeholder Benefits
 
-Bharat Last-Mile ID is a next step in digital India. The proposed Level 1 focuses on 'digital adoption' amoung masses, and making everyday delivery interactions easier through signed autofill. 
+Bharat Last-Mile ID is a next step in digital India. The proposed Level 1 focuses on digital adoption among more people and makes everyday delivery interactions easier through signed autofill.
 
 ## Delivery platforms
 
@@ -8,11 +8,11 @@ Stakeholders: courier services, groceries & food delivery apps, urban service, e
 Examples: Swiggy, Zomato, DHL, BlueDart, Urban Company, YesMadam, etc
 
 - Faster gate processing and information exchanges.
-- The gate-pass is a verifiable entry evidence, or check-in.
+- A verified issuer-signed pass can support faster check-in at the gate.
 - Fewer transcription/typing mistakes.
-- Temper-proof timestamps for measuring gate-arrival/delivery commitments, and preventing thefts.
-- Feedback loop to track the delivery person's delivery timmings. 
-- One open presentation format instead of a private 1:1 integrations integrations.
+- A local check-in record can capture the checkpoint time; optional Level 2 feedback can share it with the issuer.
+- Optional feedback can help platforms understand checkpoint timings.
+- One open presentation format instead of private one-to-one integrations.
 
 ## Apartment Management Apps / ERP
 
@@ -29,11 +29,10 @@ Examples: ADDA Gate Keeper, MyGate, etc
 
 Stakeholders: Building and facility managers, associations
 
-- Lesser queues at gate. 
-- Verified entry of the delivery partners
-- Residents don't need double approvals, when placing orders.
+- Shorter queues at the gate.
+- Issuer-verified delivery information during check-in.
+- Existing resident approval settings remain in control.
 - Fewer disputes
-
 
 ## Delivery partners
 
@@ -54,7 +53,7 @@ Stakeholders: Building and facility managers, associations
 
 Stakeholders: Residents, office recipients, etc
 
-- Lesser notifications, clearer approval context.
+- Clearer context for existing approval workflows.
 
 ## Digital India and the broader ecosystem
 

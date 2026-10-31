@@ -25,7 +25,7 @@ import { promisify } from "node:util";
 import { parseArgs } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { issueToken, parseToken, requireRule, ProtocolError } from "./protocol.mjs";
+import { issueToken, parseToken, requireRule, ProtocolError, schema, validateMetadata } from "./protocol.mjs";
 import { writeQr } from "./qr.mjs";
 
 // This dedicated, intentionally public LMID test key models a previously
@@ -67,35 +67,43 @@ export function createPasses(instructions, key, { now = Math.floor(Date.now() / 
 export async function main() {
   const { values } = parseArgs({ options: {
     output: { type: "string", default: DEFAULT_OUTPUT }, key: { type: "string" },
-    issuer: { type: "string" }, kid: { type: "string" }, "published-at": { type: "string" },
+    issuer: { type: "string" }, kid: { type: "string" }, "published-at": { type: "string" }, prepare: { type: "boolean" },
     help: { type: "boolean" }
   } });
   if (values.help) {
-    console.log("node examples/integration-real-world-example/swiggy-issuer.mjs [--output DIR]\nLive signing: --key PEM --issuer DOMAIN --kid ID --published-at UNIX_SECONDS");
+    console.log("node examples/integration-real-world-example/swiggy-issuer.mjs [--output DIR]\nPrepare public documents: --prepare --key PEM --issuer DOMAIN --kid ID\nLive signing: --key PEM --issuer DOMAIN --kid ID --published-at UNIX_SECONDS");
     return;
   }
   const demo = !values.key;
   const now = Math.floor(Date.now() / 1000);
   if (!demo) {
-    requireRule(values.issuer && values.kid && Number.isSafeInteger(Number(values["published-at"])) &&
+    requireRule(values.issuer && values.kid, "invalid_issuer_configuration");
+    if (!values.prepare) requireRule(values["published-at"] && Number.isSafeInteger(Number(values["published-at"])) &&
       now - Number(values["published-at"]) >= 86400, "key_not_prepublished");
-  } else requireRule(!values.issuer && !values.kid && !values["published-at"], "invalid_demo_configuration");
+    else requireRule(!values["published-at"], "invalid_issuer_configuration");
+  } else requireRule(!values.issuer && !values.kid && !values["published-at"] && !values.prepare, "invalid_demo_configuration");
   const instructions = structuredClone(DELIVERY_INSTRUCTIONS);
   if (!demo) instructions.issuer = values.issuer;
   const key = createPrivateKey(await readFile(demo ? TEST_KEY : values.key));
   requireRule(key.asymmetricKeyType === "ec" && key.asymmetricKeyDetails.namedCurve === "prime256v1", "invalid_signing_key");
   const kid = values.kid ?? "test-key-01";
-  const passes = createPasses(instructions, key, { now, kid });
   await mkdir(values.output, { recursive: true, mode: 0o700 });
   const metadata = {
     domain: instructions.issuer, display_name: demo ? instructions.displayName : instructions.issuer,
     roles: ["issuer"], jwks_uri: `https://${instructions.issuer}/.well-known/bharat-last-mile-id.jwks`,
     versions_supported: [1], token_types_supported: ["lmid+jwt"]
   };
+  validateMetadata(metadata, instructions.issuer);
+  schema("header", { alg: "ES256", kid, typ: "lmid+jwt" }, "unsupported_header");
   await writeFile(path.join(values.output, "metadata.json"), JSON.stringify(metadata, null, 2));
   await writeFile(path.join(values.output, "jwks.json"), JSON.stringify({ keys: [{
     ...createPublicKey(key).export({ format: "jwk" }), kid, use: "sig", alg: "ES256"
   }] }, null, 2));
+  if (values.prepare) {
+    console.log(JSON.stringify({ prepared: true, issuer: instructions.issuer, kid, output: values.output }));
+    return;
+  }
+  const passes = createPasses(instructions, key, { now, kid });
   if (demo) {
     await promisify(execFile)("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256",
       "-noenc", "-keyout", path.join(values.output, "tls-key.pem"), "-out", path.join(values.output, "tls-cert.pem"),

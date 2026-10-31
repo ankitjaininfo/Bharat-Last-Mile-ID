@@ -77,7 +77,7 @@ The optional `gate_check_in` profile is existing Level 2 design work, not the co
 - A compact JWS presented on a QR Code Model 2, with error-correction level M.
 - ES256 signature with issuer identity represented by a bare domain and key discovery over HTTPS.
 - Domain-derived participant metadata containing display identity, roles, capabilities, and public-key location.
-- At least one provider-qualified place ID per pass, with extensible provider support.
+- Optional provider-qualified place IDs, recommended for capture by delivery and gate partners.
 - Optional issuer-provided photo reference and SHA-256 digest.
 - Optional vehicle registration.
 

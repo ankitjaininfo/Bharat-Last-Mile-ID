@@ -1,6 +1,7 @@
 import { createPublicKey, sign, verify } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import Ajv from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { parseTree } from "jsonc-parser";
 
 export class ProtocolError extends Error {
@@ -37,7 +38,8 @@ export function strictJson(bytes) {
   return JSON.parse(text);
 }
 
-const ajv = new Ajv({ strict: true, strictRequired: false, validateFormats: false });
+const ajv = new Ajv({ strict: true, strictRequired: false });
+addFormats(ajv);
 const schemas = {};
 for (const [name, file] of Object.entries({
   header: "lmid-jws-header", payload: "lmid-pass-payload", metadata: "lmid-participant-metadata"
@@ -110,15 +112,6 @@ export function validateClaims(payload, now, tolerance = 0) {
     requireRule(!refs.has(delivery.ref), "invalid_claims");
     refs.add(delivery.ref);
     for (const key of ["building", "block"]) if (Object.hasOwn(delivery, key)) textProfile(delivery[key]);
-  }
-  // Google Place IDs are opaque: do not require a particular prefix or length.
-  // The 256-character limit is LMID's bound, not Google's published limit.
-  const patterns = {
-    "google-places": /^[\x21-\x7e]{1,256}$/,
-    digipin: /^[23456789CJKLMPTF]{10}$/, openstreetmap: /^(node|way|relation)\/[1-9][0-9]*$/
-  };
-  for (const id of place.place_ids ?? []) {
-    if (patterns[id.provider]) requireRule(patterns[id.provider].test(id.id), "invalid_place_id");
   }
   if (lmid.holder.photo) httpsUrl(lmid.holder.photo.uri);
 }

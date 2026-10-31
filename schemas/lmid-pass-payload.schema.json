@@ -24,7 +24,7 @@
       "$ref": "#/$defs/numericDate"
     },
     "jti": {
-      "description": "Issuer-unique opaque identifier for this pass instance, used for deduplication and status checks.",
+      "description": "Issuer-unique opaque identifier for this pass instance, used for local correlation and duplicate-scan handling.",
       "$ref": "#/$defs/opaqueId"
     },
     "lmid": {
@@ -188,7 +188,7 @@
           "items": { "$ref": "#/$defs/placeId" }
         }
       },
-      "required": ["address", "place_ids"]
+      "required": ["address"]
     },
     "delivery": {
       "type": "object",

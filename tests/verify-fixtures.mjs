@@ -86,7 +86,7 @@ function validatePlaceId(placeId, label) {
 }
 
 function validatePlace(place) {
-  assertExactKeys(place, allowedPlaceKeys, new Set(["address", "place_ids"]), "lmid.visit.place");
+  assertExactKeys(place, allowedPlaceKeys, new Set(["address"]), "lmid.visit.place");
   for (const key of ["name", "street", "landmark"]) if (Object.hasOwn(place, key)) assertText(place[key], 1, 256, `place.${key}`);
   if (Object.hasOwn(place, "address")) assertText(place.address, 1, 512, "place.address");
   for (const key of ["state", "district", "city", "area"]) {

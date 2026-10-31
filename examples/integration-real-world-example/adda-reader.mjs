@@ -17,7 +17,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { readQr } from "./qr.mjs";
-import { parseToken, verifySignature, validateClaims, ProtocolError, httpsUrl, requireRule } from "./protocol.mjs";
+import { parseToken, verifySignature, validateClaims, ProtocolError } from "./protocol.mjs";
 import { Discovery, startDemoServer } from "./discovery.mjs";
 import { DEFAULT_OUTPUT } from "./swiggy-issuer.mjs";
 
@@ -36,18 +36,23 @@ function compoundLabelMatches(value, endpoint) {
   // and punctuation inside each directory value remain significant.
   return permutations(tokens).some(parts => new RegExp(`^${parts.join("[\\s,-]+")}$`, "u").test(comparison(value)));
 }
+function usablePlaceId(id) {
+  const patterns = {
+    "google-places": /^[\x21-\x7e]{1,256}$/,
+    digipin: /^[23456789CJKLMPTF]{10}$/,
+    openstreetmap: /^(node|way|relation)\/[1-9][0-9]*$/
+  };
+  return Boolean(patterns[id.provider]?.test(id.id));
+}
 export function reconcile(place, delivery, directory) {
-  const placeMatches = typeof directory.place.address === "string" && directory.place.address.trim().length > 0 && Object.keys(directory.place).every(key =>
-    typeof place[key] === "string" && comparison(place[key]) === comparison(directory.place[key]));
-  const supportedIds = (place.place_ids ?? []).filter(id => ["google-places", "digipin", "openstreetmap"].includes(id.provider));
+  const supportedIds = (place.place_ids ?? []).filter(usablePlaceId);
   const curated = supportedIds.some(id => directory.placeIds?.some(local =>
     id.provider === local.provider && id.id === local.id));
-  // A supplied supported ID must resolve; matching text cannot hide that failure.
-  if (supportedIds.length && !curated) return { state: "unmatched", code: "destination_unmatched" };
+  // An absent, unsupported, invalid, or unresolved ID requires manual confirmation.
+  if (!curated) return { state: "unmatched", code: "destination_unmatched" };
   // A curated ID never overrides a conflict in an explicitly supplied field.
   if (curated && Object.keys(directory.place).some(key => Object.hasOwn(place, key) &&
     comparison(place[key]) !== comparison(directory.place[key]))) return { state: "conflict", code: "destination_conflict" };
-  if (!placeMatches && !curated) return { state: "unmatched", code: "destination_unmatched" };
   const keys = ["building", "block", "floor", "unit"].filter(key => Object.hasOwn(delivery, key));
   // Parse against actual local records; do not guess a building from a number.
   // Curated aliases remain available for formats outside this small grammar.
@@ -82,11 +87,6 @@ export async function verifyPass(token, discovery, { now = Math.floor(Date.now()
   verifySignature(parsed, key);
   validateClaims(parsed.payload, now, config.clockTolerance);
   const { holder, vehicle, visit } = parsed.payload.lmid;
-  if (holder.photo) {
-    const origin = httpsUrl(holder.photo.uri).origin;
-    requireRule((origin === `https://${parsed.payload.iss}` && !holder.photo.uri.split("/")[2].includes(":")) ||
-      (metadata.photo_origins ?? []).some(value => httpsUrl(value).origin === origin), "invalid_claims");
-  }
   const accepted = config.acceptedIssuers.includes(parsed.payload.iss);
   const destinations = visit.deliveries.map(delivery => ({
     signed: { ...visit.place, ...delivery }, match: reconcile(visit.place, delivery, config)

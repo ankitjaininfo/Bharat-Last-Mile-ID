@@ -9,7 +9,7 @@ This example shows how Swiggy and ADDA could exchange an LMID delivery pass. Bot
 
 The example destination is **Aparna Serene Park, Hyderabad**, building **R**, flat **1204**, using Google Place ID `ChIJk1qMgACTyzsRmIKsCPIhMuM`.
 
-Swiggy's destination text comes from the customer. ADDA's property directory is maintained by building managers. Once the place ID identifies the building or property, ADDA can automatically resolve `R 1204`, `R-1204`, or `1204, Building R` to one local endpoint when deterministic; an approved alias is optional. It preserves the signed text. Failed or ambiguous resolution rejects the ID card with `unit_not_found`, while retaining manual handling and the separate signature result.
+Swiggy's destination text comes from the customer. ADDA's property directory is maintained by building managers. Once the place ID identifies the building or property, ADDA can automatically resolve `R 1204`, `R-1204`, or `1204, Building R` to one local endpoint when the local data supports a match; an approved alias is optional. It preserves the signed text. Failed or ambiguous resolution rejects the ID card with `unit_not_found`, while retaining manual handling and the separate signature result.
 
 ## Public and private keys
 
@@ -29,7 +29,7 @@ npm run example:issue
 npm run example:verify
 ```
 
-The issuer saves `output/pass.png` in this folder and prints its actual decoded header and payload under `decodedPass`. The reader prints the verification result and matched destination. Resident approval and entry permission remain separate decisions.
+The issuer saves `output/pass.png` in this folder and prints its decoded header and payload under `decodedPass`, with the phone number redacted. The reader prints the verification result and matched destination. Resident approval and entry permission remain separate decisions.
 
 Edit the default data at the top of [swiggy-issuer.mjs](swiggy-issuer.mjs) and [adda-reader.mjs](adda-reader.mjs).
 

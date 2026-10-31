@@ -4,7 +4,7 @@
 
 This document defines the optional Bharat Last-Mile ID Level 2 `gate_check_in` event profile. It is a sub-specification of the [Bharat Last-Mile ID Level 1 Draft](specification.md).
 
-This profile covers one part of Level 2. Additional Level 2 scope is listed in the [core roadmap](specification.md#261-further-level-2-scope); Level 3 autonomous-access scope remains separate. Level names do not change numeric wire-format identifiers: this event continues to use CloudEvents `specversion: "1.0"` and the existing participant metadata and schema identifiers.
+This profile covers one part of Level 2. Additional Level 2 scope is listed in the [core roadmap](roadmap.md); Level 3 autonomous-access scope remains separate. Level names do not change numeric wire-format identifiers: this event continues to use CloudEvents `specversion: "1.0"` and the existing participant metadata and schema identifiers.
 
 The core LMID pass remains a device-to-device credential. This profile does not add claims to that pass. It defines a separate verifier-to-issuer webhook that can follow a successful pass scan.
 

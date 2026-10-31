@@ -64,6 +64,19 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     assert.equal(JSON.parse(offline.stdout).signature, "signature_verified");
   });
 
+  await t.test("real issuer can prepare discovery documents before signing", async () => {
+    const output = path.join(directory, "prepare");
+    const command = new URL("examples/integration-real-world-example/swiggy-issuer.mjs", root).pathname;
+    const args = [command, "--key", new URL("keys/test-private-key.pem", import.meta.url).pathname,
+      "--issuer", "issuer.example", "--kid", "test-key-01", "--output", output];
+    const prepared = await run(process.execPath, [...args, "--prepare"]);
+    assert.equal(JSON.parse(prepared.stdout).prepared, true);
+    assert.equal(JSON.parse(await readFile(path.join(output, "metadata.json"))).domain, "issuer.example");
+    assert.equal(JSON.parse(await readFile(path.join(output, "jwks.json"))).keys[0].kid, "test-key-01");
+    assert(!((await readdir(output)).includes("pass.png")));
+    await assert.rejects(run(process.execPath, [...args, "--published-at", String(now)]));
+  });
+
   await t.test("independently generated repository fixtures all verify", async () => {
     for (const scenario of await readdir(new URL("scenarios/", import.meta.url))) {
       const fixture = JSON.parse(await readFile(new URL(`scenarios/${scenario}/case.json`, import.meta.url)));
@@ -131,19 +144,21 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     copy.lmid.visit.deliveries = [{ ref: "delivery-1", floor: "12" }];
     assert.throws(() => validateClaims(copy, now), errorCode("invalid_claims"));
   });
-  await t.test("at least one place ID is required", () => {
+  await t.test("place IDs are optional, but an included array cannot be empty", () => {
     const copy = structuredClone(payload);
     delete copy.lmid.visit.place.place_ids;
-    assert.throws(() => validateClaims(copy, now), errorCode("invalid_claims"));
+    validateClaims(copy, now);
+    assert.equal(reconcile(copy.lmid.visit.place, copy.lmid.visit.deliveries[0], GATE_CONFIGURATION).state, "unmatched");
     copy.lmid.visit.place.place_ids = [];
     assert.throws(() => validateClaims(copy, now), errorCode("invalid_claims"));
   });
-  await t.test("unknown providers ignored; malformed supported values reject credential verification", () => {
+  await t.test("unknown or malformed provider values fall back to manual matching", () => {
     const copy = structuredClone(payload);
     copy.lmid.visit.place.place_ids = [{ provider: "unknown-provider", id: "opaque-value" }];
     validateClaims(copy, now);
     copy.lmid.visit.place.place_ids = [{ provider: "digipin", id: "invalid" }];
-    assert.throws(() => validateClaims(copy, now), errorCode("invalid_place_id"));
+    validateClaims(copy, now);
+    assert.equal(reconcile(copy.lmid.visit.place, copy.lmid.visit.deliveries[0], GATE_CONFIGURATION).state, "unmatched");
   });
   await t.test("agreed Google provider and 256-character place-ID boundary", async () => {
     const registry = JSON.parse(await readFile(new URL("../data/place-id-providers.json", import.meta.url)));
@@ -157,6 +172,12 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     assert.throws(() => validateClaims(copy, now), errorCode("invalid_claims"));
     copy.lmid.visit.place.place_ids = [{ provider: "unknown-provider", id: "x".repeat(257) }];
     assert.throws(() => validateClaims(copy, now), errorCode("invalid_claims"));
+  });
+  await t.test("OpenStreetMap IDs use the element type and a positive decimal ID", async () => {
+    const registry = JSON.parse(await readFile(new URL("../data/place-id-providers.json", import.meta.url)));
+    const pattern = new RegExp(registry.providers.find(provider => provider.id === "openstreetmap").pattern);
+    for (const id of ["node/1", "way/123456789", "relation/9223372036854775807"]) assert(pattern.test(id));
+    for (const id of ["node/0", "way/-1", "relation/01", "area/1", "123456789", "way/1/extra"]) assert(!pattern.test(id));
   });
   await t.test("private/duplicate/wrong-curve JWKs are not usable", () => {
     for (const keys of [[{ ...jwk, d: "private" }], [jwk, jwk], [{ ...jwk, crv: "P-384" }], [{ ...jwk, x: "AA" }]]) {
@@ -218,14 +239,16 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     assert.equal(reconcile({ name: place.name }, deliveries[0], nameOnlyDirectory).state, "unmatched");
     const unsupported = structuredClone(place);
     unsupported.place_ids = [{ provider: "unknown-provider", id: "opaque-value" }];
-    assert.equal(reconcile(unsupported, deliveries[0], GATE_CONFIGURATION).state, "exact");
+    assert.equal(reconcile(unsupported, deliveries[0], GATE_CONFIGURATION).state, "unmatched");
   });
-  await t.test("optional photo not fetched; disallowed origin rejected", async () => {
+  await t.test("optional photo not fetched; photo origin need not match issuer", async () => {
     const copy = structuredClone(payload);
     copy.lmid.holder.photo = { uri: "https://swiggy.example/photo.png", sha256: "0".repeat(64) };
     assert.equal((await verifyPass(rawToken(copy), stub, { now })).photo, "not_requested");
     copy.lmid.holder.photo.uri = "https://foreign.example/photo.png";
-    await assert.rejects(verifyPass(rawToken(copy), stub, { now }), errorCode("invalid_claims"));
+    assert.equal((await verifyPass(rawToken(copy), stub, { now })).photo, "not_requested");
+    copy.lmid.holder.photo.uri = "https://swiggy.example/%zz";
+    assert.throws(() => parseToken(rawToken(copy)), errorCode("invalid_claims"));
   });
   await t.test("batch splitting keeps all entries and respects size; ineligible issuance refused", () => {
     const batch = { ...instructions, deliveries: Array.from({ length: 40 }, (_, i) => ({ ref: `delivery-${i}`, building: "R", unit: `${1204 + i}` })) };

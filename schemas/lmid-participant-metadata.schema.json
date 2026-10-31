@@ -51,7 +51,7 @@
       "items": { "type": "string", "minLength": 1, "maxLength": 64 }
     },
     "photo_origins": {
-      "description": "Additional HTTPS origins from which a reader may retrieve holder photographs referenced by this participant's passes.",
+      "description": "Optional legacy photo-origin hints; they do not limit the origins of signed photo references.",
       "type": "array",
       "maxItems": 16,
       "uniqueItems": true,

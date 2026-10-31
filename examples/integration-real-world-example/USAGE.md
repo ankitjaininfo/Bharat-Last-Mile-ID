@@ -16,7 +16,7 @@ npm run example:verify
 
 The issuer writes `examples/integration-real-world-example/output/pass.png`. It also creates public participant metadata, a public JWK Set, and a short-lived TLS certificate/key for the isolated HTTPS fixture. Additional passes are named `pass-2.png`, `pass-3.png`, and so on. Generated output and caches are ignored by Git.
 
-The issuer also prints `decodedPass.header` and `decodedPass.payload`, decoded from the exact token encoded in the PNG. Other issuer output fields describe generation, not signed pass fields. Treat this decoded personal data as an operator display rather than an operational log.
+The issuer also prints `decodedPass.header` and `decodedPass.payload`, decoded from the exact token encoded in the PNG, with the holder phone number redacted. Other issuer output fields describe generation, not signed pass fields. Treat this decoded personal data as an operator display rather than an operational log.
 
 ### Pass fields versus reader output
 
@@ -55,7 +55,7 @@ Edit `DELIVERY_INSTRUCTIONS` at the start of [swiggy-issuer.mjs](swiggy-issuer.m
 - The place describes one common touch point. Each delivery carries its own endpoint. The issuer splits batches at the 32-delivery or 2,048-byte boundary without dropping entries or truncating their meaning.
 - ADDA's accepted issuer list and curated Google Place ID binding are local policy and directory data. They are not taken from the QR.
 - Swiggy's destination values model customer-entered text. ADDA's building managers maintain its canonical directory records. The reader automatically parses `R 1204`, `R-1204`, and `1204, Building R` against those records; approved aliases are an optional fallback. Building and block keywords retain their different meanings. This changes the local mapping, not the signed source text. Conflicts or multiple compatible records reject the card with `unit_not_found`.
-- If an endpoint cannot resolve to one exact local destination, the reader rejects the ID card with `unit_not_found` and retains manual handling. A supplied supported place ID must resolve to the local property; address text cannot hide that failure. A signature never grants resident approval or entry permission.
+- If a supported valid place ID cannot resolve to the local property, or an endpoint cannot be matched, the reader rejects the ID card with `unit_not_found` and retains manual destination confirmation. A signature never grants resident approval or entry permission.
 
 Every issuance uses the current clock, a fresh opaque pass ID, and a 30-minute validity period. Generate another pass after expiry. The example intentionally permits repeated scans during validity, as Level 1 does not prevent replay or copied passes.
 
@@ -86,18 +86,27 @@ Public discovery has no dependency on the simulated company's domain. For a real
 
 ## Real issuer signing mode
 
-The default public test key must never sign real deliveries. The CLI can accept a separate P-256 LMID-only PEM key and a domain you control:
+The default public test key must never sign real deliveries. To onboard a real issuer, first use a separate P-256 LMID-only PEM key and a domain you control:
 
 ```sh
 node examples/integration-real-world-example/swiggy-issuer.mjs \
-  --key /secure/lmid-signing-key.pem \
-  --issuer logistics.example \
-  --kid lmid-key-2026 \
-  --published-at 1790000000 \
-  --output /tmp/lmid-issuer
+  --prepare --key /secure/lmid-signing-key.pem \
+  --issuer logistics.example --kid lmid-key-2026 --output /tmp/lmid-issuer
 ```
 
-`--published-at` is the operator-supplied Unix timestamp of actual public-key publication. The CLI refuses signing until at least 24 hours have elapsed. It cannot independently establish that publication happened. Publish generated `metadata.json` at `https://YOUR-DOMAIN/.well-known/bharat-last-mile-id` and `jwks.json` at the advertised JWK Set URL, over valid public HTTPS, before issuing live passes. Replace synthetic eligibility checks, holder and delivery data with authoritative operational inputs, and use managed signing keys. Keep old public keys through the last pass expiration plus permitted clock tolerance and any event retry window. Stop signing with compromised keys and remove them promptly.
+This preparation step writes `metadata.json` and `jwks.json` without issuing a pass. Publish the metadata at `https://YOUR-DOMAIN/.well-known/bharat-last-mile-id` and the JWK Set at its advertised HTTPS URL. Confirm that a reader can retrieve both documents and record when the key was actually published. Keep the private key protected.
+
+After the key has been published for at least 24 hours, issue using the same key, issuer, and key ID:
+
+```sh
+node examples/integration-real-world-example/swiggy-issuer.mjs \
+  --key /secure/lmid-signing-key.pem --issuer logistics.example \
+  --kid lmid-key-2026 --published-at ACTUAL_UNIX_SECONDS --output /tmp/lmid-issuer
+```
+
+`--published-at` is an operator assertion; the example cannot independently establish publication. Replace the synthetic eligibility checks, holder, and delivery data with authoritative operational inputs and use managed signing keys. Capture a provider-qualified place ID from the delivery destination when available. Gate partners should configure and maintain the corresponding place ID in their property directory. If no valid ID resolves, use manual destination confirmation. Configure issuer acceptance independently and test the full scan and existing approval flow in staging.
+
+The generated JWK Set contains only the supplied key; merge it with still-active public keys when publishing a rotation. Keep old public keys through the last pass expiration plus permitted clock tolerance and any event retry window. Stop signing with compromised keys and remove them promptly.
 
 ## Libraries and verification boundary
 
@@ -111,6 +120,6 @@ The reader supports Google Place IDs as opaque identifiers within LMID's 256-cha
 
 Discovery enforces HTTPS, origin policy, checked and socket-pinned DNS addresses, redirect limits, a total request deadline, byte limits, and no unrelated credentials. It caps caching at 24 hours, honors shorter online freshness and `no-store`, and refreshes once for an unknown cached `kid`. Demo and public cache records have separate provenance labels and are not interchangeable. Cache files are trusted local state; keep their directory inaccessible to untrusted users.
 
-Optional photo retrieval is deliberately not requested, as Level 1 permits. The reader validates a supplied reference's origin and reports `not_requested`; it never displays unauthenticated photo bytes. Level 2 events and autonomous gate actions are outside this example's scope.
+Optional photo retrieval is deliberately not requested, as Level 1 permits. The reader reports `not_requested`; it does not require the reference origin to match the issuer and never displays unverified photo bytes. Level 2 events and autonomous gate actions are outside this example's scope.
 
 Read [implementation findings](IMPLEMENTATION-NOTES.md) before interpreting this prototype as independent interoperability evidence or a production deployment.

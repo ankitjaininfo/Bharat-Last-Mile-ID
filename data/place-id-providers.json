@@ -37,9 +37,10 @@
       "status": "proposed",
       "source_urls": [
         "https://wiki.openstreetmap.org/wiki/Elements",
-        "https://wiki.openstreetmap.org/wiki/Using_OpenStreetMap_id_as_permanent_identifiers"
+        "https://wiki.openstreetmap.org/wiki/Using_OpenStreetMap_id_as_permanent_identifiers",
+        "https://nominatim.org/release-docs/latest/api/Output/"
       ],
-      "notes": "Element type is mandatory because OSM element types have separate ID spaces. OSM IDs are useful references but are not guaranteed permanent identity anchors."
+      "notes": "The type/id form is LMID's convention for existing OSM elements, with positive decimal IDs and no leading zeroes. Element types have separate ID spaces. OSM uses 64-bit integer IDs; retain them as strings rather than relying on JavaScript number precision. The pattern checks syntax, not the 64-bit range, existence, or identity of a place. Temporary negative editing IDs and Nominatim's separate place_id are not OSM element IDs. OSM IDs are useful references but are not guaranteed permanent identity anchors."
     },
     {
       "id": "what3words",
