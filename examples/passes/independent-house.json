@@ -17,12 +17,18 @@
         "city": "Bengaluru",
         "area": "Indiranagar",
         "street": "2nd Cross",
-        "postal_code": "560038"
+        "postal_code": "560038",
+        "place_ids": [
+          {
+            "provider": "openstreetmap",
+            "id": "way/900000002"
+          }
+        ]
       },
       "deliveries": [
         {
-        "ref": "AWB-BLR-2026-0013B",
-        "building": "13B"
+          "ref": "AWB-BLR-2026-0013B",
+          "building": "13B"
         }
       ]
     }

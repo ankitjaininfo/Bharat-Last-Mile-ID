@@ -3,7 +3,11 @@
   "title": "Delivery to a commercial office reception",
   "description": "Mohammed Irfan presents one delivery for the reception of Sahyadri Analytics on floor 12 of Building 8 in a Gurugram business park. The token includes an optional issuer-provided photo reference.",
   "verification_time": 1893456900,
-  "header": { "alg": "ES256", "kid": "test-key-01", "typ": "lmid+jwt" },
+  "header": {
+    "alg": "ES256",
+    "kid": "test-key-01",
+    "typ": "lmid+jwt"
+  },
   "payload": {
     "iss": "issuer.example",
     "iat": 1893456000,
@@ -21,14 +25,20 @@
       },
       "visit": {
         "place": {
-      "name": "Sahyadri Business Park",
-      "address": "Building 8, Sahyadri Business Park, DLF Phase 2, Gurugram 122002",
+          "name": "Sahyadri Business Park",
+          "address": "Building 8, Sahyadri Business Park, DLF Phase 2, Gurugram 122002",
           "country": "IN",
           "state": "Haryana",
           "district": "Gurugram",
           "city": "Gurugram",
           "area": "DLF Phase 2",
-          "postal_code": "122002"
+          "postal_code": "122002",
+          "place_ids": [
+            {
+              "provider": "openstreetmap",
+              "id": "way/900000013"
+            }
+          ]
         },
         "deliveries": [
           {
@@ -47,7 +57,11 @@
     "holder_name": "Mohammed Irfan",
     "photo_status": "not_fetched",
     "delivery_endpoints": [
-      { "building": "Building 8", "floor": "12", "unit": "Sahyadri Analytics Reception" }
+      {
+        "building": "Building 8",
+        "floor": "12",
+        "unit": "Sahyadri Analytics Reception"
+      }
     ]
   }
 }

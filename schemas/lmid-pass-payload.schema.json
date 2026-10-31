@@ -96,6 +96,11 @@
           "description": "Issuer-verified display name of the delivery person.",
           "$ref": "#/$defs/text128"
         },
+        "phone": {
+          "description": "Optional delivery partner contact number in international E.164 format.",
+          "type": "string",
+          "pattern": "^\\+[1-9][0-9]{1,14}$"
+        },
         "photo": {
           "description": "Optional integrity-protected photograph reference for visual comparison by the verifier.",
           "$ref": "#/$defs/photo"
@@ -183,7 +188,7 @@
           "items": { "$ref": "#/$defs/placeId" }
         }
       },
-      "required": ["address"]
+      "required": ["address", "place_ids"]
     },
     "delivery": {
       "type": "object",

@@ -30,8 +30,8 @@ Level 1 includes:
 
 - one static QR pass per intended touch-point visit;
 - one or more delivery entries in one pass;
-- a fixed, sparse destination schema;
-- a delivery-partner display name;
+- a fixed, sparse destination schema with at least one provider-qualified place ID;
+- a delivery-partner display name and optional contact phone number;
 - participant display identity and role discovery;
 - an optional delivery-partner photo reference and digest;
 - optional vehicle registration information;
@@ -369,7 +369,7 @@ The explicit `typ`, dedicated metadata endpoint, LMID-specific signing keys, and
 
 - Type: object
 - Required: yes
-- Members: `name`, optional `photo`
+- Members: `name`, optional `phone` and `photo`
 
 `holder` describes the delivery partner whom the issuer assigned to the included delivery entries.
 
@@ -382,6 +382,16 @@ The explicit `typ`, dedicated metadata endpoint, LMID-specific signing keys, and
 `name` is the issuer-verified display name that the reader shows to the guard or reception operator. The issuer defines how it enrolled or verified the name. LMID does not convert this value into a government identity claim.
 
 The value MUST satisfy the Unicode text profile in Section 11.28. The issuer SHOULD use the holder's normal display script and spelling. The reader MUST preserve the exact signed value. The reader MAY render a locally transliterated form beside it.
+
+### 11.3.1 `lmid.holder.phone`
+
+- Type: string
+- Required: no
+- Format: international E.164, a `+` followed by 2 to 15 digits, with a nonzero first digit
+
+When needed for the delivery interaction, the issuer MAY include the delivery partner's current contact number. The issuer MUST obtain any required authorization and MUST NOT substitute a recipient or resident number. Readers MUST preserve the signed value and SHOULD restrict its display and retention to the delivery workflow. A signature identifies the issuer's statement; it does not prove current control of the number. Because the QR is readable by anyone who scans it, issuers SHOULD omit this field when unnecessary and prefer a mediated contact option where practical.
+
+Earlier Level 1 readers that reject unknown holder members will reject passes containing `phone`. Issuers SHOULD omit it until participating readers support this field.
 
 ### 11.4 `lmid.holder.photo`
 
@@ -541,8 +551,8 @@ The issuer MUST include only fields it has. It MUST NOT infer or invent a missin
 ### 11.22 `place.place_ids`
 
 - Type: array
-- Required: no
-- Length: 1 to 8 items when present
+- Required: yes
+- Length: 1 to 8 items
 - Item type: place-ID object
 
 `place_ids` provides one or more provider-qualified location identifiers. Duplicate objects are prohibited. No place-ID provider is mandatory.
@@ -564,7 +574,7 @@ A reader that does not support the provider MUST ignore that place-ID item for m
 - Required: yes
 - Length: 1 to 256 characters
 
-`id` is the provider-specific identifier. The 256-character maximum applies to every provider, including providers that support longer identifiers outside LMID. An issuer MUST NOT truncate a place ID to fit this limit. It MAY omit an oversized optional place ID and retain the ordinary destination fields; the reader then reconciles those fields or uses manual handling.
+`id` is the provider-specific identifier. The 256-character maximum applies to every provider, including providers that support longer identifiers outside LMID. An issuer MUST NOT truncate a place ID to fit this limit. It MAY omit an oversized place ID only if another valid place ID is included. If no valid place ID is available, the issuer MUST NOT issue a Level 1 pass; the existing manual workflow remains available.
 
 A reader that supports the provider MUST validate this value using the rules for its supported provider implementation. A malformed supported value causes the reader to reject Level 1 credential verification with `invalid_place_id`, before reporting `signature_verified`. This is a claims-validation failure, not a statement that the underlying ES256 signature calculation failed. The reader MUST retain manual entry fallback.
 
@@ -621,9 +631,9 @@ These rules apply to participant metadata `display_name`, `holder.name`, `place.
 
 ### 11.29 Prohibited recipient and contact fields
 
-Level 1 defines no recipient name, phone number, email address, customer account ID, resident ID, or access code. An issuer MUST NOT add these through private properties because Level 1 rejects unknown members.
+Level 1 defines no recipient name or phone number, email address, customer account ID, resident ID, or access code. An issuer MUST NOT add these through private properties because Level 1 rejects unknown members.
 
-If communication is necessary, an implementation SHOULD provide a mediated call or message action outside the signed pass so neither party learns the other's phone number.
+An implementation SHOULD offer a mediated call or message action when direct disclosure is unnecessary.
 
 ## 12. JSON Schema behavior
 
@@ -882,11 +892,11 @@ The reader MUST label a valid photo as issuer-provided. It MUST NOT label it as 
 
 ### 19.1 Responsibility
 
-The reader performs reconciliation because it knows its own property, building, and unit directory. The issuer supplies signed source values and optional place IDs. The issuer does not need a reader vendor's private society ID.
+The reader performs reconciliation because it knows its own property, building, and unit directory. The issuer supplies signed source values and required place IDs. The issuer does not need a reader vendor's private society ID.
 
-A property name or building label alone MUST NOT establish an `exact` destination match. The reader MUST establish the common place through a curated exact place-ID or address binding, or sufficient normalized fixed address fields, before matching a delivery endpoint. A common-place ID does not by itself identify an internal building, block, floor, or unit; those fields still require reconciliation with the local directory. Without sufficient evidence, the reader uses a suggested or unmatched state and manual handling. Place IDs remain optional because a curated exact address binding can also establish the common place.
+A property name or building label alone MUST NOT establish an `exact` destination match. The reader MUST establish the common place through a curated exact place-ID or address binding, or sufficient normalized fixed address fields, before matching a delivery endpoint. A common-place ID does not by itself identify an internal building, block, floor, or unit; those fields still require reconciliation with the local directory. Without sufficient evidence, the reader uses a suggested or unmatched state and manual handling. If all supplied providers are unsupported, the reader may use the address-based methods described here.
 
-A supported place ID anchors deterministic resolution to the reader's local building or property record at the level identified by that provider. When supported place IDs are supplied, at least one MUST resolve to the common place before the reader can accept a delivery endpoint as exact. The reader MUST NOT silently replace a failed supported place-ID resolution with a name or address-text match. Unsupported providers remain ignored as Section 11.23 requires.
+A supported place ID anchors deterministic resolution to the reader's local building or property record at the level identified by that provider. When any supplied place IDs are supported, at least one MUST resolve to the common place before the reader can accept a delivery endpoint as exact. The reader MUST NOT silently replace a failed supported place-ID resolution with a name or address-text match. Unsupported providers remain ignored as Section 11.23 requires.
 
 ### 19.2 Match order
 
@@ -975,6 +985,7 @@ The reader MUST display these states independently:
 - verifier issuer-policy status;
 - issuer display name and canonical domain from participant metadata;
 - holder display name;
+- holder phone number when supplied;
 - photo status when used;
 - vehicle registration when supplied;
 - number of delivery entries;
@@ -996,13 +1007,13 @@ The UI SHOULD support local languages and scripts. It MUST preserve the exact si
 
 ### 21.1 Level 1 field boundary
 
-Level 1 prohibits holder and recipient phone numbers, resident contact details, order contents, government identifiers, and stable ecosystem-wide worker identifiers.
+Level 1 permits an optional holder phone number, and prohibits recipient phone numbers, resident contact details, order contents, government identifiers, and stable ecosystem-wide worker identifiers.
 
 These field restrictions keep the credential limited to the delivery interaction. They do not establish a complete privacy framework for the participating applications. Level 1 focuses on signed autofill and adoption through existing workflows.
 
 ### 21.2 Technical logging boundary
 
-Logs MUST NOT contain photo bytes, complete compact tokens, signing keys, resident contact data, or external AI prompts containing personal data. Operational logs SHOULD use opaque references.
+Logs MUST NOT contain holder phone numbers, photo bytes, complete compact tokens, signing keys, resident contact data, or external AI prompts containing personal data. Operational logs SHOULD use opaque references.
 
 ## 22. Offline behavior and caching
 

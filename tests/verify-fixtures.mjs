@@ -14,7 +14,7 @@ const providerMap = new Map(providers.providers.map((provider) => [provider.id, 
 const allowedHeaderKeys = new Set(["alg", "kid", "typ"]);
 const allowedPayloadKeys = new Set(["iss", "iat", "nbf", "exp", "jti", "lmid"]);
 const allowedLmidKeys = new Set(["v", "holder", "vehicle", "visit"]);
-const allowedHolderKeys = new Set(["name", "photo"]);
+const allowedHolderKeys = new Set(["name", "phone", "photo"]);
 const allowedPhotoKeys = new Set(["uri", "sha256"]);
 const allowedVehicleKeys = new Set(["registration", "country"]);
 const allowedVisitKeys = new Set(["place", "deliveries"]);
@@ -86,7 +86,7 @@ function validatePlaceId(placeId, label) {
 }
 
 function validatePlace(place) {
-  assertExactKeys(place, allowedPlaceKeys, new Set(["address"]), "lmid.visit.place");
+  assertExactKeys(place, allowedPlaceKeys, new Set(["address", "place_ids"]), "lmid.visit.place");
   for (const key of ["name", "street", "landmark"]) if (Object.hasOwn(place, key)) assertText(place[key], 1, 256, `place.${key}`);
   if (Object.hasOwn(place, "address")) assertText(place.address, 1, 512, "place.address");
   for (const key of ["state", "district", "city", "area"]) {
@@ -114,6 +114,7 @@ function validatePayload(payload) {
   assert(payload.lmid.v === 1, "lmid.v must be 1");
   assertExactKeys(payload.lmid.holder, allowedHolderKeys, new Set(["name"]), "lmid.holder");
   assertText(payload.lmid.holder.name, 1, 128, "lmid.holder.name");
+  if (Object.hasOwn(payload.lmid.holder, "phone")) assert(/^\+[1-9][0-9]{1,14}$/.test(payload.lmid.holder.phone), "lmid.holder.phone must use E.164");
 
   if (payload.lmid.holder.photo) {
     const photo = payload.lmid.holder.photo;

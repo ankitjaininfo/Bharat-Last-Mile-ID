@@ -11,13 +11,19 @@
     },
     "visit": {
       "place": {
-    "name": "Cyber Business Park",
-    "address": "Building 8, Cyber Business Park, DLF Phase 2, Gurugram 122002",
+        "name": "Cyber Business Park",
+        "address": "Building 8, Cyber Business Park, DLF Phase 2, Gurugram 122002",
         "country": "IN",
         "state": "Haryana",
         "city": "Gurugram",
         "area": "DLF Phase 2",
-        "postal_code": "122002"
+        "postal_code": "122002",
+        "place_ids": [
+          {
+            "provider": "openstreetmap",
+            "id": "way/900000001"
+          }
+        ]
       },
       "deliveries": [
         {

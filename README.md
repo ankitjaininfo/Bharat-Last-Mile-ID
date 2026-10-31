@@ -77,7 +77,7 @@ The optional `gate_check_in` profile is existing Level 2 design work, not the co
 - A compact JWS presented on a QR Code Model 2, with error-correction level M.
 - ES256 signature with issuer identity represented by a bare domain and key discovery over HTTPS.
 - Domain-derived participant metadata containing display identity, roles, capabilities, and public-key location.
-- Extensible provider-qualified place IDs.
+- At least one provider-qualified place ID per pass, with extensible provider support.
 - Optional issuer-provided photo reference and SHA-256 digest.
 - Optional vehicle registration.
 
@@ -120,6 +120,8 @@ The schemas use JSON Schema Draft 2020-12. The specification defines additional 
 LMID has no central partner registry. A participant's canonical domain is its identifier, and other participants derive its domain-controlled metadata location automatically. The place-ID provider data is informative parsing guidance and does not establish participant trust.
 
 ## Sample Implementation
+
+The [example pass payloads](examples/passes/) use illustrative place IDs; do not use them to locate real properties.
 
 The [JavaScript Swiggy issuer and ADDA reader](examples/integration-real-world-example/README.md) demonstrate the complete Level 1 flow: issue a signed pass, save its QR as a PNG, scan that file, discover issuer metadata and public keys over authenticated HTTPS, verify the credential, and reconcile its destination for autofill.
 

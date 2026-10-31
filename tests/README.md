@@ -4,7 +4,7 @@
 
 This directory contains positive pass conformance fixtures for Bharat Last-Mile ID Level 1 Draft and an optional Level 2 webhook fixture. The pass fixtures use the same public test issuer, ES256 key, and fixed future verification window. Level 3 has no conformance fixtures in this draft.
 
-The fixtures test protocol behavior. They do not represent actual people, properties, deliveries, or issuer systems. Names and locations are realistic Indian-context examples.
+The fixtures test protocol behavior. They do not represent actual people, properties, deliveries, or issuer systems. Names and locations are realistic Indian-context examples. Place IDs added for examples and fixtures are illustrative and must not be used to locate real properties.
 
 ## Scenario format
 

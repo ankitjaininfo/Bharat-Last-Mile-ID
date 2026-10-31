@@ -4,7 +4,7 @@
 // protects their source and integrity; it does not establish address accuracy.
 export const DELIVERY_INSTRUCTIONS = {
   issuer: "swiggy.example", displayName: "Swiggy (simulated)",
-  holder: { name: "Ramesh Kumar" },
+  holder: { name: "Ramesh Kumar", phone: "+919000000001" },
   vehicle: { country: "IN", registration: "KA 01 AB 1234" },
   place: {
     name: "Aparna Serene Park",
@@ -105,11 +105,13 @@ export async function main() {
     const file = path.join(values.output, index === 0 ? "pass.png" : `pass-${index + 1}.png`);
     const qr = await writeQr(file, pass.token);
     // CLI display: show the decoded pass separately from generation details.
-    // Never print the complete compact token or signing keys.
+    // Never print the complete compact token, phone number, or signing keys.
     const { header, payload } = parseToken(pass.token);
+    const displayedPayload = structuredClone(payload);
+    if (displayedPayload.lmid.holder.phone) displayedPayload.lmid.holder.phone = '[redacted]';
     console.log(JSON.stringify({
       file, deliveries: payload.lmid.visit.deliveries.length, bytes: Buffer.byteLength(pass.token), qr, demo,
-      decodedPass: { header, payload }
+      decodedPass: { header, payload: displayedPayload }
     }, null, 2));
   }
 }

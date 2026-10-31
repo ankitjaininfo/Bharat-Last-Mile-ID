@@ -21,7 +21,13 @@
         "state": "Karnataka",
         "city": "Bengaluru",
         "area": "Whitefield",
-        "postal_code": "560048"
+        "postal_code": "560048",
+        "place_ids": [
+          {
+            "provider": "openstreetmap",
+            "id": "way/900000004"
+          }
+        ]
       },
       "deliveries": [
         {

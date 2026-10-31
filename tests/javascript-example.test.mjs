@@ -44,7 +44,10 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     assert.equal(image.width, (summary.qr.modules + 8) * 6);
     const token = await readQr(summary.file);
     const parsed = parseToken(token);
-    assert.deepEqual(summary.decodedPass, { header: parsed.header, payload: parsed.payload });
+    const redacted = structuredClone(parsed.payload);
+    redacted.lmid.holder.phone = '[redacted]';
+    assert.deepEqual(summary.decodedPass, { header: parsed.header, payload: redacted });
+    assert(!issuer.stdout.includes(parsed.payload.lmid.holder.phone));
     assert.equal(parsed.payload.lmid.visit.place.place_ids[0].id, "ChIJk1qMgACTyzsRmIKsCPIhMuM");
     for (const field of ["transport", "policy", "deliveryCount"]) assert(!Object.hasOwn(summary.decodedPass.payload, field));
     const { stdout } = await run(process.execPath, [new URL("examples/integration-real-world-example/adda-reader.mjs", root).pathname,
@@ -91,6 +94,16 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     assert.throws(() => parseToken(rawToken({ ...payload, lmid: { ...payload.lmid, v: 2 } })), errorCode("unsupported_version"));
     assert.throws(() => parseToken(rawToken({ ...payload, iss: "Swiggy.example" })), errorCode("invalid_claims"));
   });
+  await t.test("optional holder phone is signed and constrained to E.164", async () => {
+    const withPhone = structuredClone(payload);
+    withPhone.lmid.holder.phone = "+919000000001";
+    const result = await verifyPass(rawToken(withPhone), stub, { now });
+    assert.equal(result.holder.phone, "+919000000001");
+    for (const phone of ["9000000001", "+01", "+91 9000000001", "+1234567890123456", ""]) {
+      withPhone.lmid.holder.phone = phone;
+      assert.throws(() => parseToken(rawToken(withPhone)), errorCode("invalid_claims"));
+    }
+  });
   await t.test("tampering fails while JSON member ordering is not canonicalized", async () => {
     const token = rawToken(payload);
     const parts = token.split(".");
@@ -116,6 +129,13 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     copy.lmid.visit.deliveries.push(copy.lmid.visit.deliveries[0]);
     assert.throws(() => validateClaims(copy, now), errorCode("invalid_claims"));
     copy.lmid.visit.deliveries = [{ ref: "delivery-1", floor: "12" }];
+    assert.throws(() => validateClaims(copy, now), errorCode("invalid_claims"));
+  });
+  await t.test("at least one place ID is required", () => {
+    const copy = structuredClone(payload);
+    delete copy.lmid.visit.place.place_ids;
+    assert.throws(() => validateClaims(copy, now), errorCode("invalid_claims"));
+    copy.lmid.visit.place.place_ids = [];
     assert.throws(() => validateClaims(copy, now), errorCode("invalid_claims"));
   });
   await t.test("unknown providers ignored; malformed supported values reject credential verification", () => {
@@ -196,9 +216,9 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     assert.equal(deliveries[0].unit, "1204");
     const nameOnlyDirectory = { ...GATE_CONFIGURATION, place: { name: place.name }, placeIds: [] };
     assert.equal(reconcile({ name: place.name }, deliveries[0], nameOnlyDirectory).state, "unmatched");
-    const addressOnly = structuredClone(place);
-    delete addressOnly.place_ids;
-    assert.equal(reconcile(addressOnly, deliveries[0], GATE_CONFIGURATION).state, "exact");
+    const unsupported = structuredClone(place);
+    unsupported.place_ids = [{ provider: "unknown-provider", id: "opaque-value" }];
+    assert.equal(reconcile(unsupported, deliveries[0], GATE_CONFIGURATION).state, "exact");
   });
   await t.test("optional photo not fetched; disallowed origin rejected", async () => {
     const copy = structuredClone(payload);

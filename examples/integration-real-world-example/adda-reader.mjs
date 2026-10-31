@@ -95,7 +95,7 @@ export async function verifyPass(token, discovery, { now = Math.floor(Date.now()
   return {
     signature: "signature_verified", policy: accepted ? "policy_accepted" : "policy_denied",
     issuer: { displayName: metadata.display_name, domain: metadata.domain },
-    holder: { name: holder.name }, photo: holder.photo ? "not_requested" : "not_supplied",
+    holder: { name: holder.name, ...(holder.phone ? { phone: holder.phone } : {}) }, photo: holder.photo ? "not_requested" : "not_supplied",
     ...(vehicle ? { vehicle } : {}), deliveryCount: visit.deliveries.length, destinations,
     idCard: !resolved ? { status: "rejected", reason: "unit_not_found" }
       : !accepted ? { status: "rejected", reason: "policy_denied" } : { status: "resolved" },

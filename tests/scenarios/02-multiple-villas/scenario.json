@@ -3,7 +3,11 @@
   "title": "Courier batch for multiple villas",
   "description": "Asha Singh presents one pass for three courier deliveries inside Green Acres Villa Community in Pune. The deliveries target units 13A, 13B, and Lake House.",
   "verification_time": 1893457200,
-  "header": { "alg": "ES256", "kid": "test-key-01", "typ": "lmid+jwt" },
+  "header": {
+    "alg": "ES256",
+    "kid": "test-key-01",
+    "typ": "lmid+jwt"
+  },
   "payload": {
     "iss": "issuer.example",
     "iat": 1893456000,
@@ -12,8 +16,13 @@
     "jti": "pass_villas_002",
     "lmid": {
       "v": 1,
-      "holder": { "name": "Asha Singh" },
-      "vehicle": { "registration": "MH-12-XY-9876", "country": "IN" },
+      "holder": {
+        "name": "Asha Singh"
+      },
+      "vehicle": {
+        "registration": "MH-12-XY-9876",
+        "country": "IN"
+      },
       "visit": {
         "place": {
           "name": "Green Acres Villa Community",
@@ -23,12 +32,30 @@
           "district": "Pune",
           "city": "Pune",
           "area": "Baner",
-          "postal_code": "411045"
+          "postal_code": "411045",
+          "place_ids": [
+            {
+              "provider": "openstreetmap",
+              "id": "way/900000012"
+            }
+          ]
         },
         "deliveries": [
-          { "ref": "AWB-PNQ-2026-0013A", "block": "Phase 2", "unit": "13A" },
-          { "ref": "AWB-PNQ-2026-0013B", "block": "Phase 2", "unit": "13B" },
-          { "ref": "AWB-PNQ-2026-LAKE1", "block": "Phase 2", "unit": "Lake House" }
+          {
+            "ref": "AWB-PNQ-2026-0013A",
+            "block": "Phase 2",
+            "unit": "13A"
+          },
+          {
+            "ref": "AWB-PNQ-2026-0013B",
+            "block": "Phase 2",
+            "unit": "13B"
+          },
+          {
+            "ref": "AWB-PNQ-2026-LAKE1",
+            "block": "Phase 2",
+            "unit": "Lake House"
+          }
         ]
       }
     }
@@ -39,9 +66,18 @@
     "holder_name": "Asha Singh",
     "photo_status": "absent",
     "delivery_endpoints": [
-      { "block": "Phase 2", "unit": "13A" },
-      { "block": "Phase 2", "unit": "13B" },
-      { "block": "Phase 2", "unit": "Lake House" }
+      {
+        "block": "Phase 2",
+        "unit": "13A"
+      },
+      {
+        "block": "Phase 2",
+        "unit": "13B"
+      },
+      {
+        "block": "Phase 2",
+        "unit": "Lake House"
+      }
     ]
   }
 }

@@ -21,7 +21,13 @@
         "state": "Maharashtra",
         "city": "Pune",
         "area": "Baner",
-        "postal_code": "411045"
+        "postal_code": "411045",
+        "place_ids": [
+          {
+            "provider": "openstreetmap",
+            "id": "way/900000003"
+          }
+        ]
       },
       "deliveries": [
         {
