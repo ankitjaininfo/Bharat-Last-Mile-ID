@@ -113,7 +113,7 @@ export async function main() {
     help: { type: "boolean" }
   } });
   if (values.help) {
-    console.log("node examples/integration-real-world-example/adda-reader.mjs [--file PNG] [--directory DIR] [--cache DIR] [--offline] [--online]\nDefault: isolated local HTTPS demo. --online: public HTTPS discovery/cache, without demo routing or CA. Add --offline for cached public verification.");
+    console.log("node examples/reader/lib/adda-reader.mjs [--file PNG] [--directory DIR] [--cache DIR] [--offline] [--online]\nDefault: isolated local HTTPS demo. --online: public HTTPS discovery/cache, without demo routing or CA. Add --offline for cached public verification.");
     return;
   }
   const demo = !values.online;

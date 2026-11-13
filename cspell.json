@@ -1,7 +1,9 @@
 {
   "version": "0.2",
   "language": "en,en-GB",
-  "ignoreRegExpList": ["/ChIJk1qMgACTyzsRmIKsCPIhMuM/g"],
+  "ignoreRegExpList": [
+    "/ChIJk1qMgACTyzsRmIKsCPIhMuM/g"
+  ],
   "words": [
     "Aparna",
     "Kondapur",
@@ -88,7 +90,10 @@
     "reserialize",
     "specversion",
     "subsecond",
-    "unpadded"
+    "unpadded",
+    "nosniff",
+    "Ravi",
+    "Hitech"
   ],
   "ignorePaths": [
     "tests/scenarios/**/case.json",

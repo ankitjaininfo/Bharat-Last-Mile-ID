@@ -1,0 +1,14 @@
+{
+  "domain": "swiggy.example",
+  "display_name": "Swiggy (simulated)",
+  "roles": [
+    "issuer"
+  ],
+  "jwks_uri": "https://swiggy.example/.well-known/bharat-last-mile-id.jwks",
+  "versions_supported": [
+    1
+  ],
+  "token_types_supported": [
+    "lmid+jwt"
+  ]
+}

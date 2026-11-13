@@ -44,7 +44,7 @@ const schemas = {};
 for (const [name, file] of Object.entries({
   header: "lmid-jws-header", payload: "lmid-pass-payload", metadata: "lmid-participant-metadata"
 })) {
-  schemas[name] = ajv.compile(JSON.parse(await readFile(new URL(`../../schemas/${file}.schema.json`, import.meta.url))));
+  schemas[name] = ajv.compile(JSON.parse(await readFile(new URL(`../../../schemas/${file}.schema.json`, import.meta.url))));
 }
 export function schema(name, value, code) { requireRule(schemas[name](value), code); }
 export function base64url(value) {

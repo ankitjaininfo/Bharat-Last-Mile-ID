@@ -2,4 +2,4 @@
 node_modules/
 tmp/
 videos/*.mp4
-examples/integration-real-world-example/output/
+examples/reader/lib/output/

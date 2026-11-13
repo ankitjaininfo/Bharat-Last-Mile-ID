@@ -8,9 +8,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "example:issue": "node examples/integration-real-world-example/swiggy-issuer.mjs",
-    "example:verify": "node examples/integration-real-world-example/adda-reader.mjs",
-    "test:example": "node --test tests/javascript-example.test.mjs",
+    "example:issue": "node examples/generator/server.mjs",
+    "example:verify": "node examples/reader/server.mjs",
+    "test:example": "node --test tests/javascript-example.test.mjs tests/example-interoperability.test.mjs examples/generator/app.test.mjs examples/reader/demo.test.mjs",
     "test": "npm run test:audit && npm run test:spec-neutrality && npm run test:schemas && npm run test:fixtures && npm run test:webhooks && npm run test:example && npm run lint",
     "test:audit": "node tests/audit-repository.mjs",
     "test:spec-neutrality": "node tests/check-spec-neutrality.mjs",
@@ -20,7 +20,9 @@
     "lint": "npm run lint:markdown && npm run lint:spelling",
     "lint:markdown": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
     "lint:spelling": "cspell --config cspell.json \"**/*.{md,json,mjs}\"",
-    "fixtures:generate": "node tests/generate-fixtures.mjs"
+    "fixtures:generate": "node tests/generate-fixtures.mjs",
+    "example:generator": "node examples/generator/server.mjs",
+    "example:reader": "node examples/reader/server.mjs"
   },
   "devDependencies": {
     "cspell": "10.2.0",

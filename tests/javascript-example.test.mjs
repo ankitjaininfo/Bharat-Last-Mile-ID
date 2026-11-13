@@ -8,11 +8,11 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import QRCode from "qrcode";
 import { PNG } from "pngjs";
-import { issueToken, parseToken, validateClaims, signingKey, strictJson, verifySignature } from "../examples/integration-real-world-example/protocol.mjs";
-import { readQr, writeQr } from "../examples/integration-real-world-example/qr.mjs";
-import { Discovery, fetchDocument, resolvePublic, startDemoServer } from "../examples/integration-real-world-example/discovery.mjs";
-import { DELIVERY_INSTRUCTIONS, createPasses } from "../examples/integration-real-world-example/swiggy-issuer.mjs";
-import { GATE_CONFIGURATION, verifyPass, reconcile } from "../examples/integration-real-world-example/adda-reader.mjs";
+import { issueToken, parseToken, validateClaims, signingKey, strictJson, verifySignature } from "../examples/reader/lib/protocol.mjs";
+import { readQr, writeQr } from "../examples/reader/lib/qr.mjs";
+import { Discovery, fetchDocument, resolvePublic, startDemoServer } from "../examples/reader/lib/discovery.mjs";
+import { DELIVERY_INSTRUCTIONS, createPasses } from "../examples/reader/lib/swiggy-issuer.mjs";
+import { GATE_CONFIGURATION, verifyPass, reconcile } from "../examples/reader/lib/adda-reader.mjs";
 
 const run = promisify(execFile);
 const root = new URL("../", import.meta.url);
@@ -36,7 +36,7 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
   t.after(() => rm(directory, { recursive: true, force: true }));
 
   await t.test("two default CLIs exchange an actual PNG through authenticated HTTPS", async () => {
-    const issuer = await run(process.execPath, [new URL("examples/integration-real-world-example/swiggy-issuer.mjs", root).pathname, "--output", directory]);
+    const issuer = await run(process.execPath, [new URL("examples/reader/lib/swiggy-issuer.mjs", root).pathname, "--output", directory]);
     const summary = JSON.parse(issuer.stdout);
     assert(summary.bytes <= 2048);
     assert.equal(summary.qr.pixelsPerModule, 6);
@@ -50,7 +50,7 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     assert(!issuer.stdout.includes(parsed.payload.lmid.holder.phone));
     assert.equal(parsed.payload.lmid.visit.place.place_ids[0].id, "ChIJk1qMgACTyzsRmIKsCPIhMuM");
     for (const field of ["transport", "policy", "deliveryCount"]) assert(!Object.hasOwn(summary.decodedPass.payload, field));
-    const { stdout } = await run(process.execPath, [new URL("examples/integration-real-world-example/adda-reader.mjs", root).pathname,
+    const { stdout } = await run(process.execPath, [new URL("examples/reader/lib/adda-reader.mjs", root).pathname,
       "--file", summary.file, "--directory", directory]);
     const result = JSON.parse(stdout);
     assert.equal(result.signature, "signature_verified");
@@ -59,14 +59,14 @@ test("JavaScript issuer and reader: protocol, QR, discovery, and local workflow"
     assert.equal(result.entry, "pending");
     assert.equal(result.idCard.status, "resolved");
     assert(!issuer.stdout.includes(token) && !stdout.includes(token));
-    const offline = await run(process.execPath, [new URL("examples/integration-real-world-example/adda-reader.mjs", root).pathname,
+    const offline = await run(process.execPath, [new URL("examples/reader/lib/adda-reader.mjs", root).pathname,
       "--file", summary.file, "--directory", directory, "--offline"]);
     assert.equal(JSON.parse(offline.stdout).signature, "signature_verified");
   });
 
   await t.test("real issuer can prepare discovery documents before signing", async () => {
     const output = path.join(directory, "prepare");
-    const command = new URL("examples/integration-real-world-example/swiggy-issuer.mjs", root).pathname;
+    const command = new URL("examples/reader/lib/swiggy-issuer.mjs", root).pathname;
     const args = [command, "--key", new URL("keys/test-private-key.pem", import.meta.url).pathname,
       "--issuer", "issuer.example", "--kid", "test-key-01", "--output", output];
     const prepared = await run(process.execPath, [...args, "--prepare"]);

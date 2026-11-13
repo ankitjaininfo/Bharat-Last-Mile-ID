@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#proposal">Proposal</a> · <a href="#spec">Spec</a> · <a href="examples/integration-real-world-example/README.md">Sample Implementation</a>
+  <a href="#proposal">Proposal</a> · <a href="#spec">Spec</a> · <a href="examples/README.md">Sample Implementation</a>
 </p>
 
 <!-- markdownlint-enable MD033 -->
@@ -123,15 +123,21 @@ LMID has no central partner registry. A participant's canonical domain is its id
 
 The [example pass payloads](examples/passes/) use illustrative place IDs; do not use them to locate real properties.
 
-The [JavaScript Swiggy issuer and ADDA reader](examples/integration-real-world-example/README.md) demonstrate the complete Level 1 flow: issue a signed pass, save its QR as a PNG, scan that file, discover issuer metadata and public keys over authenticated HTTPS, verify the credential, and reconcile its destination for autofill.
+The [Pass Generator and Pass Reader](examples/README.md) are separate browser applications brought together from the two implementation demos. Each keeps its own HTML, JavaScript, CSS, server, and tests.
 
-The default data uses Aparna Serene Park in Hyderabad, its supplied Google Place ID, building `R`, and flat `1204`. These are simulated services using reserved `.example` domains, not integrations with the named companies. The example documents [specification gaps and adopter challenges](examples/integration-real-world-example/IMPLEMENTATION-NOTES.md).
+- [Generator](examples/generator/README.md): creates signed Level 1 passes, downloads QR PNGs, and provides public keys and issuer metadata to copy.
+- [Reader](examples/reader/README.md): uploads a QR PNG, verifies it with a supplied public key and expected issuer, and displays the decoded fields and verification result.
+
+These are local simulations using public test keys, not company integrations or production implementations. The reader uses manual issuer/key binding rather than HTTPS discovery. Signature verification remains separate from issuer acceptance, destination confirmation, and entry permission.
 
 ```sh
 npm ci
-npm run example:issue
-npm run example:verify
+npm run example:generator
+# In a second terminal:
+npm run example:reader
 ```
+
+Open the generator at <http://127.0.0.1:55542> and the reader at <http://127.0.0.1:55552>. Follow the [combined guide](examples/README.md) to transfer a QR and public JWK Set between them.
 
 ## Examples and signed tests
 
@@ -146,7 +152,7 @@ npm ci
 npm test
 ```
 
-`npm test` validates repository structure, JSON Schemas, generated-fixture consistency, compact JWS signatures, the signed HTTP webhook fixture, the JavaScript example, Markdown, and spelling. Signed conformance fixtures use fixed verification times. The executable example tests issue fresh passes using the current clock and run an isolated local HTTPS discovery service; they require OpenSSL 3 but no external service.
+`npm test` validates repository structure, JSON Schemas, generated-fixture consistency, compact JWS signatures, the signed HTTP webhook fixture, both applications, their QR exchange, protocol regression tests, Markdown, and spelling. Signed conformance fixtures use fixed verification times. The application tests issue fresh passes using the current clock. Retained protocol regression tests also run an isolated local HTTPS discovery service; they require OpenSSL 3 but no external service.
 
 Regenerate signatures and case files only after intentionally changing scenario sources:
 
@@ -179,7 +185,9 @@ This layout separates human-readable protocol text, machine-readable contracts, 
 │   ├── README.md
 │   └── place-id-providers.json
 ├── examples/
-│   ├── integration-real-world-example/
+│   ├── README.md
+│   ├── generator/
+│   ├── reader/
 │   ├── events/
 │   ├── metadata/
 │   └── passes/
@@ -198,7 +206,7 @@ This layout separates human-readable protocol text, machine-readable contracts, 
 - `spec/` contains the normative protocol specification.
 - `schemas/` contains versioned JSON Schema contracts.
 - `data/` contains optional place-ID parsing guidance that can grow without changing the signed pass shape.
-- `examples/` contains explanatory payloads and a runnable JavaScript issuer and reader.
+- `examples/` contains explanatory payloads and separate runnable pass generator and reader applications.
 - `tests/` contains signed tokens, expected outcomes, public test keys, and deterministic validation tooling.
 
 ### Recommended future folders

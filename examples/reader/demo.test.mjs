@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,writeFile,unlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {generate,inspect} from './server.mjs';
+import {readQr} from './lib/qr.mjs';
+const key=await readFile(new URL('../../tests/keys/jwks.json',import.meta.url),'utf8');
+const input={issuer:'swiggy.example',name:'Ravi Sharma',address:'Hitech City, Hyderabad',placeName:'Green Meadows',deliveries:[{ref:'demo-delivery-1',building:'B',unit:'204'}],validity:30};
+test('generated PNG round trips and verifies with bundled public key',async()=>{const [p]=await generate(input);const f=join(tmpdir(),`lmid-test-${process.pid}.png`);try{await writeFile(f,Buffer.from(p.image.split(',')[1],'base64'));assert.equal(await readQr(f),p.token);assert.equal(inspect(p.token,key,'swiggy.example').status,'signature_verified')}finally{await unlink(f)}});
+test('issuer mismatch, tampering and expiry fail separately',async()=>{const [p]=await generate(input);assert.equal(inspect(p.token,key,'other.example').status,'issuer_mismatch');const bits=p.token.split('.');bits[2]=(bits[2][0]==='A'?'B':'A')+bits[2].slice(1);assert.equal(inspect(bits.join('.'),key,'swiggy.example').status,'invalid_signature');assert.equal(inspect(p.token,key,'swiggy.example',p.payload.exp).status,'expired');});
+test('rejects invalid generation fields',async()=>{await assert.rejects(generate({...input,validity:721}));await assert.rejects(generate({...input,deliveries:[{ref:'x'}]}));});

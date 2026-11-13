@@ -30,7 +30,7 @@ import { writeQr } from "./qr.mjs";
 
 // This dedicated, intentionally public LMID test key models a previously
 // published key. A real issuer must use its own managed, pre-published key.
-const TEST_KEY = new URL("../../tests/keys/test-private-key.pem", import.meta.url);
+const TEST_KEY = new URL("../../../tests/keys/test-private-key.pem", import.meta.url);
 export const DEFAULT_OUTPUT = fileURLToPath(new URL("./output/", import.meta.url));
 
 export function createPasses(instructions, key, { now = Math.floor(Date.now() / 1000), kid = "test-key-01" } = {}) {
@@ -71,7 +71,7 @@ export async function main() {
     help: { type: "boolean" }
   } });
   if (values.help) {
-    console.log("node examples/integration-real-world-example/swiggy-issuer.mjs [--output DIR]\nPrepare public documents: --prepare --key PEM --issuer DOMAIN --kid ID\nLive signing: --key PEM --issuer DOMAIN --kid ID --published-at UNIX_SECONDS");
+    console.log("node examples/reader/lib/swiggy-issuer.mjs [--output DIR]\nPrepare public documents: --prepare --key PEM --issuer DOMAIN --kid ID\nLive signing: --key PEM --issuer DOMAIN --kid ID --published-at UNIX_SECONDS");
     return;
   }
   const demo = !values.key;
