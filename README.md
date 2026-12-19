@@ -18,13 +18,8 @@
   <a href="#proposal">Proposal</a> · <a href="#spec">Spec</a> · <a href="examples/README.md">Sample Implementation</a>
 </p>
 
-<p align="center">
-  <a href="assets/common/verified-delivery-exchange.mp4">
-    <img src="assets/common/verified-delivery-exchange.gif" width="720" alt="A guard scans a signed delivery pass to fill in the visitor register">
-  </a>
-  <br>
-  <a href="assets/common/verified-delivery-exchange.mp4"><strong>Watch the 44-second introduction with sound</strong></a>
-</p>
+<!-- markdownlint-disable-next-line MD034 -->
+https://github.com/user-attachments/assets/85fdd7e2-0ce3-4901-aa1a-739fa37ac28e
 
 <!-- markdownlint-enable MD033 -->
 
@@ -61,6 +56,8 @@ LMID Level 1 supplies an issuer-signed delivery credential for local reconciliat
 ### Adoption through existing platforms
 
 Delivery platforms implement issuance in their existing applications, and gate-management vendors implement reading in theirs. Communities and residents are users of those systems; LMID requires no separate community onboarding, resident application, or protocol adoption decision. Credential exchange can be transparent within the existing workflow, while the property's admission authority and resident settings remain intact.
+
+![Illustrative delivery and building management platforms connected through Bharat Last-Mile ID](assets/common/open-platform.jpg)
 
 ### Levels and recommended scope
 
