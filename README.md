@@ -18,6 +18,14 @@
   <a href="#proposal">Proposal</a> · <a href="#spec">Spec</a> · <a href="examples/README.md">Sample Implementation</a>
 </p>
 
+<p align="center">
+  <a href="assets/common/verified-delivery-exchange.mp4">
+    <img src="assets/common/verified-delivery-exchange.gif" width="720" alt="A guard scans a signed delivery pass to fill in the visitor register">
+  </a>
+  <br>
+  <a href="assets/common/verified-delivery-exchange.mp4"><strong>Watch the 44-second introduction with sound</strong></a>
+</p>
+
 <!-- markdownlint-enable MD033 -->
 
 ## Problem
@@ -34,10 +42,6 @@ Some solution already exists. For example,
 The remaining problem is a common way for independently implemented systems to exchange a delivery assertion. Manual intake still causes **delays** and **mistakes** where integration is absent.
 
 ## Proposal
-
-![Verified data exchange demo](assets/common/verified-delivery-exchange.gif)
-
-[View video](assets/common/verified-delivery-exchange.mp4)
 
 LMID defines a small, signed QR credential displayed by an official delivery-partner application after pickup. A compatible reader can:
 
