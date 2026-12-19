@@ -19,7 +19,7 @@
 </p>
 
 <!-- markdownlint-disable-next-line MD034 -->
-https://github.com/user-attachments/assets/85fdd7e2-0ce3-4901-aa1a-739fa37ac28e
+https://github.com/user-attachments/assets/cd4c2471-ea2b-4ea4-a5bf-6b70bb625e7a
 
 <!-- markdownlint-enable MD033 -->
 
